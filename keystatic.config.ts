@@ -82,6 +82,13 @@ export default config({
           label: "Afficher jusqu'au",
           description: "La pop-up disparaît automatiquement après cette date (incluse). Laisser vide pour ne pas limiter.",
         }),
+        photo: fields.image({
+          label: "Visuel",
+          description:
+            "Image en haut de la pop-up, recadrée en 16/9. Garder le sujet au centre de l'image. Laisser vide pour la photo du vol découverte.",
+          directory: "src/assets/gift-popup",
+          publicPath: "../../assets/gift-popup/",
+        }),
         eyebrow: fields.text({
           label: "Sur-titre",
           description: "Petit texte au-dessus du titre (ex : Idée cadeau).",

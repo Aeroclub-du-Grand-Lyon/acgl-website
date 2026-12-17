@@ -95,7 +95,8 @@ const giftPopup = defineCollection({
     pattern: "gift-popup.yaml",
     base: "./src/content/settings",
   }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
+    photo: image().optional(),
     enabled: z.boolean().default(false),
     displayUntil: z.preprocess(
       (v) => (v === "" || v === null ? undefined : v),

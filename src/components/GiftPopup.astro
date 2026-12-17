@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import photo from "../assets/offers/vol-decouverte/photo.jpg";
+import defaultPhoto from "../assets/offers/vol-decouverte/photo.jpg";
 import ButtonLink from "./ButtonLink.astro";
 import Icon from "./Icon.astro";
 
@@ -25,13 +25,13 @@ const storageKey = popup ? `acgl-gift-popup:${popup.title}:${displayUntil}` : ""
   >
     <div class="relative">
       <Image
-        src={photo}
+        src={popup.photo ?? defaultPhoto}
         alt=""
-        width={480}
-        class="h-36 w-full object-cover sm:h-44"
+        width={896}
+        class="aspect-video w-full object-cover"
         loading="lazy"
       />
-      <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy/10 to-navy/50" aria-hidden="true" />
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-60% to-navy/30" aria-hidden="true" />
       <form method="dialog" class="absolute top-3 right-3">
         <button
           type="submit"
