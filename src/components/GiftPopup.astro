@@ -62,13 +62,13 @@ const storageKey = popup ? `acgl-gift-popup:${popup.title}:${displayUntil}` : ""
           {popup.validity}
         </p>
       )}
-      <div class="flex flex-wrap items-center gap-3">
-        <ButtonLink href={popup.ctaHref} variant="blue" data-gift-popup-link>
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <ButtonLink href={popup.ctaHref} variant="blue" class="w-full sm:w-auto" data-gift-popup-link>
           {popup.ctaLabel}
           <Icon name="arrow-right" size="size-4" />
         </ButtonLink>
         {popup.secondaryLabel && popup.secondaryHref && (
-          <ButtonLink href={popup.secondaryHref} variant="outline-dark" data-gift-popup-link>
+          <ButtonLink href={popup.secondaryHref} variant="outline-dark" class="w-full sm:w-auto" data-gift-popup-link>
             {popup.secondaryLabel}
           </ButtonLink>
         )}
