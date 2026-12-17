@@ -16,7 +16,7 @@ export default config({
   storage: prod ? prodMode : localMode, 
   ui: {
     navigation: {
-      "Page d'accueil": ["homeClubNumbers"],
+      "Page d'accueil": ["homeClubNumbers", "giftPopup"],
       "Le club": [
         "board",
         "instructors",
@@ -65,6 +65,66 @@ export default config({
             validation: { length: { min: 0, max: 3 } },
           },
         ),
+      },
+    }),
+
+    giftPopup: singleton({
+      label: "Pop-up bon cadeau",
+      path: "src/content/settings/gift-popup",
+      format: { data: "yaml" },
+      schema: {
+        enabled: fields.checkbox({
+          label: "Afficher la pop-up",
+          description: "Décocher pour masquer la pop-up sur la page d'accueil.",
+          defaultValue: false,
+        }),
+        displayUntil: fields.date({
+          label: "Afficher jusqu'au",
+          description: "La pop-up disparaît automatiquement après cette date (incluse). Laisser vide pour ne pas limiter.",
+        }),
+        photo: fields.image({
+          label: "Visuel",
+          description:
+            "Image en haut de la pop-up, recadrée en 16/9. Garder le sujet au centre de l'image. Laisser vide pour la photo du vol découverte.",
+          directory: "src/assets/gift-popup",
+          publicPath: "../../assets/gift-popup/",
+        }),
+        eyebrow: fields.text({
+          label: "Sur-titre",
+          description: "Petit texte au-dessus du titre (ex : Idée cadeau).",
+        }),
+        title: fields.text({
+          label: "Titre",
+          validation: { length: { min: 1 } },
+        }),
+        highlight: fields.text({
+          label: "Accroche",
+          description: "Phrase mise en avant sous le titre.",
+        }),
+        description: fields.text({
+          label: "Texte",
+          multiline: true,
+        }),
+        validity: fields.text({
+          label: "Validité",
+          description: "Ex : Valable jusqu'au 31 juillet 2027. Laisser vide pour masquer.",
+        }),
+        ctaLabel: fields.text({
+          label: "Texte du bouton principal",
+          defaultValue: "Nous contacter",
+        }),
+        ctaHref: fields.text({
+          label: "Lien du bouton principal",
+          description: "Ex : /contact?subject=Bon cadeau",
+          defaultValue: "/contact?subject=Bon cadeau",
+        }),
+        secondaryLabel: fields.text({
+          label: "Texte du lien secondaire",
+          description: "Laisser vide pour masquer le lien.",
+        }),
+        secondaryHref: fields.text({
+          label: "Lien secondaire",
+        }),
       },
     }),
 

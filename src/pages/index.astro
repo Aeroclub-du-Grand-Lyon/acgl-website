@@ -5,6 +5,7 @@ import heroImage from "../assets/hero.jpg";
 import ButtonLink from "../components/ButtonLink.astro";
 import Card from "../components/Card.astro";
 import Carousel from "../components/Carousel.astro";
+import GiftPopup from "../components/GiftPopup.astro";
 import Icon from "../components/Icon.astro";
 import MainLayout from "../layouts/MainLayout.astro";
 import Section from "../components/Section.astro";
@@ -335,5 +336,7 @@ const pathCards: { href: string; icon: string; label: string; title: string; des
       </div>
     </div>
   </section>
+
+  <GiftPopup />
 </MainLayout>
 

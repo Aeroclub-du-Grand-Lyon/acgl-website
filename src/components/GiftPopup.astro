@@ -1,0 +1,157 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import defaultPhoto from "../assets/offers/vol-decouverte/photo.jpg";
+import ButtonLink from "./ButtonLink.astro";
+import Icon from "./Icon.astro";
+
+const entries = await getCollection("giftPopup");
+const popup = entries[0]?.data;
+
+// The site is static, so the end date is checked in the browser rather than at build time.
+const displayUntil = popup?.displayUntil?.toISOString().slice(0, 10) ?? "";
+
+// A new campaign gets a new key, so visitors who closed the previous one see it again.
+const storageKey = popup ? `acgl-gift-popup:${popup.title}:${displayUntil}` : "";
+---
+
+{popup?.enabled && (
+  <dialog
+    id="gift-popup"
+    class="gift-popup m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-2xl bg-surface p-0 text-ink shadow-acgl-lg backdrop:bg-navy/60 backdrop:backdrop-blur-sm"
+    aria-labelledby="gift-popup-title"
+    data-display-until={displayUntil}
+    data-storage-key={storageKey}
+  >
+    <div class="relative">
+      <Image
+        src={popup.photo ?? defaultPhoto}
+        alt=""
+        width={896}
+        class="aspect-video w-full object-cover"
+        loading="lazy"
+      />
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-60% to-navy/30" aria-hidden="true" />
+      <form method="dialog" class="absolute top-3 right-3">
+        <button
+          type="submit"
+          class="flex size-9 cursor-pointer items-center justify-center rounded-full border-none bg-white/90 text-navy shadow-acgl transition-colors hover:bg-white hover:text-brand"
+          aria-label="Fermer"
+        >
+          <Icon name="x" size="size-4" />
+        </button>
+      </form>
+      <span
+        class="absolute -bottom-6 left-6 flex size-12 items-center justify-center rounded-full bg-brand text-white shadow-acgl ring-4 ring-surface"
+        aria-hidden="true"
+      >
+        <Icon name="gift" size="size-6" />
+      </span>
+    </div>
+
+    <div class="px-6 pt-10 pb-6">
+      {popup.eyebrow && (
+        <p class="mb-2 text-xs font-semibold uppercase tracking-label text-brand">{popup.eyebrow}</p>
+      )}
+      <h2 id="gift-popup-title" class="mb-3 text-[clamp(1.25rem,4vw,1.5rem)]">{popup.title}</h2>
+      {popup.highlight && <p class="mb-3 font-display font-semibold leading-snug text-navy">{popup.highlight}</p>}
+      {popup.description && <p class="mb-4 text-sm leading-relaxed text-muted">{popup.description}</p>}
+      {popup.validity && (
+        <p class="mb-6 inline-flex items-center gap-2 rounded-lg bg-light-frost px-3 py-1.5 text-xs font-semibold text-brand">
+          <Icon name="clock" size="size-4" />
+          {popup.validity}
+        </p>
+      )}
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <ButtonLink href={popup.ctaHref} variant="blue" class="w-full sm:w-auto" data-gift-popup-link>
+          {popup.ctaLabel}
+          <Icon name="arrow-right" size="size-4" />
+        </ButtonLink>
+        {popup.secondaryLabel && popup.secondaryHref && (
+          <ButtonLink href={popup.secondaryHref} variant="outline-dark" class="w-full sm:w-auto" data-gift-popup-link>
+            {popup.secondaryLabel}
+          </ButtonLink>
+        )}
+      </div>
+    </div>
+  </dialog>
+)}
+
+<script>
+  const SHOW_DELAY_MS = 1500;
+
+  const dialog = document.getElementById("gift-popup") as HTMLDialogElement | null;
+
+  function isExpired(displayUntil: string) {
+    if (!displayUntil) return false;
+    // Compared as local dates so the popup stays visible for the whole last day.
+    const today = new Date().toLocaleDateString("sv-SE");
+    return today > displayUntil;
+  }
+
+  function wasDismissed(key: string) {
+    try {
+      return localStorage.getItem(key) === "dismissed";
+    } catch {
+      return false;
+    }
+  }
+
+  function rememberDismissal(key: string) {
+    try {
+      localStorage.setItem(key, "dismissed");
+    } catch {
+      // Private browsing can block storage: the popup will simply show again next visit.
+    }
+  }
+
+  if (dialog && typeof dialog.showModal === "function") {
+    const { displayUntil = "", storageKey = "" } = dialog.dataset;
+
+    if (!isExpired(displayUntil) && !wasDismissed(storageKey)) {
+      // Delayed so the popup does not cover the hero before the visitor has seen the page.
+      window.setTimeout(() => dialog.showModal(), SHOW_DELAY_MS);
+
+      dialog.addEventListener("close", () => rememberDismissal(storageKey));
+
+      dialog.addEventListener("click", (event) => {
+        // A click on the dialog element itself lands on the backdrop, outside the card.
+        if (event.target === dialog) dialog.close();
+      });
+
+      dialog.querySelectorAll("[data-gift-popup-link]").forEach((link) => {
+        link.addEventListener("click", () => rememberDismissal(storageKey));
+      });
+    }
+  }
+</script>
+
+<style>
+  .gift-popup[open] {
+    animation: gift-popup-in 250ms ease-out;
+  }
+
+  .gift-popup[open]::backdrop {
+    animation: gift-popup-fade 250ms ease-out;
+  }
+
+  @keyframes gift-popup-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+
+  @keyframes gift-popup-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift-popup[open],
+    .gift-popup[open]::backdrop {
+      animation: none;
+    }
+  }
+</style>

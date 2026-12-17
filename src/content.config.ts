@@ -90,6 +90,30 @@ const homeClubNumbers = defineCollection({
   }),
 });
 
+const giftPopup = defineCollection({
+  loader: glob({
+    pattern: "gift-popup.yaml",
+    base: "./src/content/settings",
+  }),
+  schema: ({ image }) => z.object({
+    photo: image().optional(),
+    enabled: z.boolean().default(false),
+    displayUntil: z.preprocess(
+      (v) => (v === "" || v === null ? undefined : v),
+      z.coerce.date().optional(),
+    ),
+    eyebrow: emptyToUndefined,
+    title: z.string().trim().min(1),
+    highlight: emptyToUndefined,
+    description: emptyToUndefined,
+    validity: emptyToUndefined,
+    ctaLabel: z.string().trim().min(1).default("Nous contacter"),
+    ctaHref: z.string().trim().min(1).default("/contact?subject=Bon cadeau"),
+    secondaryLabel: emptyToUndefined,
+    secondaryHref: emptyToUndefined,
+  }),
+});
+
 const addressObject = z.object({
     street: z.string().optional(),
     postalCode: z.string().optional(),
@@ -249,6 +273,7 @@ export const collections = {
   board,
   instructors,
   homeClubNumbers,
+  giftPopup,
   contactSettings,
   socialLinksSettings,
   pricingDetailsSettings,
